@@ -29,10 +29,10 @@ def run_split(model, loader, device, experts, *, optimizer=None, alpha=0.0):
                 loss = ce + alpha * aux
                 if not torch.isfinite(loss):
                     raise FloatingPointError("Non-finite training loss")
-                loss.backward()
-                optimizer.step()
                 aux_sum += float(aux.detach()) * inputs.numel()
                 token_count += inputs.numel()
+                loss.backward()
+                optimizer.step()
             meter.update_logits(logits.detach(), targets, stats=stats)
     record = meter.snapshot()
     if training:
